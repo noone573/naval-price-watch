@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ICONS } from '../lib/icons.js';
 import { pesoText } from '../lib/format.js';
 
@@ -45,17 +45,36 @@ export function Table({ cols, rows, empty = 'No records found.', caption = '', r
   );
 }
 
-export function Pager({ total, page, size, onPage }) {
+const pageList = (page, pages) => {
+  const keep = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+  return keep.flatMap((n, i) => (i && n - keep[i - 1] > 1 ? [-n, n] : [n]));
+};
+
+export function Pager({ total, page, size, onPage, noun = 'record' }) {
+  const ref = useRef(null);
   const pages = Math.max(1, Math.ceil(total / size));
-  if (pages <= 1) return <p className="pager-info">{total} record{total === 1 ? '' : 's'}</p>;
+  if (pages <= 1) return total ? <p className="pager-info">{total} {noun}{total === 1 ? '' : 's'}</p> : null;
+  const go = (n) => {
+    onPage(n);
+    const box = ref.current?.closest('.modal-body') ? null : ref.current?.closest('.card, section, main');
+    if (box && box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
   return (
-    <nav className="pager" aria-label="Pagination"><span className="pager-info">{(page - 1) * size + 1}-{Math.min(total, page * size)} of {total}</span>
-      <button className="btn btn-ghost sm" onClick={() => onPage(page - 1)} disabled={page <= 1} aria-label="Previous page"><Icon name="chevronLeft" /></button>
-      <span aria-current="page">Page {page} / {pages}</span>
-      <button className="btn btn-ghost sm" onClick={() => onPage(page + 1)} disabled={page >= pages} aria-label="Next page"><Icon name="chevronRight" /></button></nav>
+    <nav className="pager" aria-label="Pagination" ref={ref}><span className="pager-info">{(page - 1) * size + 1}-{Math.min(total, page * size)} of {total}</span>
+      <button type="button" className="btn btn-ghost sm" onClick={() => go(page - 1)} disabled={page <= 1} aria-label="Previous page"><Icon name="chevronLeft" /></button>
+      {pageList(page, pages).map((n) => (n < 0 ? <span key={n} className="pager-gap" aria-hidden="true">...</span>
+        : <button type="button" key={n} className={`btn sm pager-num ${n === page ? 'btn-primary' : 'btn-ghost'}`} aria-current={n === page ? 'page' : undefined} aria-label={`Page ${n}`} onClick={() => n !== page && go(n)}>{n}</button>))}
+      <button type="button" className="btn btn-ghost sm" onClick={() => go(page + 1)} disabled={page >= pages} aria-label="Next page"><Icon name="chevronRight" /></button></nav>
   );
 }
 export const paginate = (rows, page, size) => { const pages = Math.max(1, Math.ceil(rows.length / size)); const p = Math.min(page, pages); return [rows.slice((p - 1) * size, p * size), p]; };
+
+export function usePaged(rows, size, resetKey = '', noun) {
+  const [st, setSt] = useState({ page: 1, key: resetKey });
+  const [pageRows, cur] = paginate(rows, st.key === resetKey ? st.page : 1, size);
+  const pager = <Pager total={rows.length} page={cur} size={size} noun={noun} onPage={(page) => setSt({ page, key: resetKey })} />;
+  return [pageRows, pager];
+}
 
 export function Field({ id, label, required, optional, error, hint, className = '', children }) {
   return (

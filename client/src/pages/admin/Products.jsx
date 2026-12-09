@@ -17,7 +17,7 @@ export default function Products() {
   const dq = useDebounced(q);
   const products = data?.products || [];
   const rows = useMemo(() => { const nq = norm(dq); return products.filter((p) => (!g || p.groupId === g) && (!nq || norm(p.name + ' ' + p.subgroup).includes(nq)) && (!status || (status === 'active' ? p.active : status === 'inactive' ? !p.active : p.custom))); }, [products, g, dq, status]);
-  const [pageRows, curPage] = paginate(rows, page, 15);
+  const [pageRows, curPage] = paginate(rows, page, 10);
 
   const toggle = async (p) => { try { await api.patch(`/products/${encodeURIComponent(p.id)}`, { active: !p.active }); toast(`${p.name} ${p.active ? 'deactivated' : 'activated'}.`); reload(); } catch (e) { toast(e.message, 'error'); } };
   const remove = async (p) => {
@@ -43,7 +43,7 @@ export default function Products() {
         { label: 'Status', render: (p) => <StatusBadge status={p.active ? 'active' : 'inactive'} /> },
         { label: 'Actions', render: (p) => <div className="row-actions"><button className="btn btn-ghost xs" onClick={() => setEditing(p)}><Icon name="edit3" />Edit</button><button className="btn btn-ghost xs" onClick={() => toggle(p)}><Icon name="power" />{p.active ? 'Deactivate' : 'Activate'}</button><button className="btn btn-ghost xs danger" onClick={() => remove(p)} aria-label={`Remove ${p.name}`}><Icon name="trash" /></button></div> },
       ]} />
-      <Pager total={rows.length} page={curPage} size={15} onPage={setPage} /></div>
+      <Pager total={rows.length} page={curPage} size={10} onPage={setPage} /></div>
     ) : tab === 'groups' ? (
       <div className="card"><p className="muted">To move a product to another group, open its <b>Edit</b> dialog.</p>
         <Table rows={GROUPS} cols={[

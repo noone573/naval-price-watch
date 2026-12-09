@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { usePaged } from './ui.jsx';
 import { lineChart, divergingBars, unobserve, SERIES_COLORS } from '../lib/charts.js';
 export { SERIES_COLORS };
 
@@ -22,14 +23,15 @@ export function Sparkline({ points, color = 'var(--s1)', w = 96, h = 28 }) {
 }
 
 export function ChartTable({ series, format }) {
-  const dates = [...new Set(series.flatMap((s) => s.points.map((p) => +p.date)))].sort((a, b) => b - a).slice(0, 26);
+  const dates = [...new Set(series.flatMap((s) => s.points.map((p) => +p.date)))].sort((a, b) => b - a);
+  const [shown, pager] = usePaged(dates, 13, series.map((s) => s.name + s.points.length).join('|'), 'week');
   const lookup = series.map((s) => new Map(s.points.map((p) => [+p.date, p.price])));
   return (
     <details className="chart-table"><summary>View chart data as a table</summary>
       <div className="table-wrap"><table className="tbl compact"><thead><tr><th scope="col">Week of</th>{series.map((s) => <th key={s.name} scope="col" className="num">{s.name}</th>)}</tr></thead>
-        <tbody>{dates.map((t) => <tr key={t}><td data-label="Week of">{new Date(t).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
+        <tbody>{shown.map((t) => <tr key={t}><td data-label="Week of">{new Date(t).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
           {series.map((s, i) => { const v = lookup[i].get(t); return <td key={s.name} className="num" data-label={s.name}>{v != null ? format(v) : '-'}</td>; })}</tr>)}</tbody></table></div>
-      {dates.length >= 26 ? <p className="muted small">Showing the 26 most recent weeks.</p> : null}
+      {pager}
     </details>
   );
 }

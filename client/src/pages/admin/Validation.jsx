@@ -36,7 +36,7 @@ export default function Validation() {
     if (flagged && (s.deviation == null || Math.abs(s.deviation) <= thr)) return false;
     return true;
   }); }, [subs, tab, g, dq, flagged, thr]);
-  const [pageRows, curPage] = paginate(rows, page, 12);
+  const [pageRows, curPage] = paginate(rows, page, 10);
   const selectable = tab === 'pending';
   const resetPage = (fn) => (v) => { fn(v); setPage(1); };
 
@@ -70,7 +70,7 @@ export default function Validation() {
         { label: 'Status', render: (s) => <><StatusBadge status={s.status} />{s.reviewNote ? <div className="muted small clamp" title={s.reviewNote}>{s.reviewNote}</div> : null}</> },
         { label: 'Actions', render: (s) => <div className="row-actions"><button className="btn btn-ghost xs" onClick={() => setDetail(s)}><Icon name="eye" />Details</button>{s.status !== 'approved' ? <button className="btn btn-ok xs" onClick={() => approve([s.id])}><Icon name="check" />Approve</button> : null}{s.status !== 'rejected' ? <button className="btn btn-danger-ghost xs" onClick={() => setRejecting([s.id])}><Icon name="x" />Reject</button> : null}</div> },
       ]} />
-      <Pager total={rows.length} page={curPage} size={12} onPage={setPage} />
+      <Pager total={rows.length} page={curPage} size={10} onPage={setPage} />
     </>}</div>
     {detail ? <Details s={detail} onClose={closeDetail} onApprove={() => { closeDetail(); approve([detail.id]); }} onReject={() => { closeDetail(); setRejecting([detail.id]); }} /> : null}
     {rejecting ? <RejectDialog ids={rejecting} onClose={() => setRejecting(null)} onReject={async (note) => { await review(rejecting, 'rejected', note); setRejecting(null); }} /> : null}

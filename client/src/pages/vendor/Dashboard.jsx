@@ -5,7 +5,7 @@ import { DAYS, weekStart, isoDate } from '@npw/shared/dates.js';
 import { useAuth } from '../../auth.jsx';
 import { useApi, useTitle } from '../../hooks.js';
 import { fmtDate } from '../../lib/format.js';
-import { Icon, Money, Table, Pager, paginate, StatusBadge, ErrorBox, Loading, PageHead } from '../../components/ui.jsx';
+import { Icon, Money, Table, Pager, paginate, StatusBadge, ErrorBox, Loading, PageHead, usePaged } from '../../components/ui.jsx';
 
 function nextDeadline(s) {
   const d = new Date(weekStart(new Date()).getTime() + DAYS.indexOf(s.deadlineDay) * 86400000);
@@ -19,6 +19,7 @@ export default function VendorDashboard() {
   const { user, meta } = useAuth();
   const { data, error } = useApi('/vendor/submissions');
   const ann = useApi('/vendor/announcements');
+  const [annRows, annPager] = usePaged(ann.data?.announcements || [], 4, '', 'announcement');
   const [f, setF] = useState('all'); const [page, setPage] = useState(1);
   const all = useMemo(() => data?.submissions || [], [data]);
   if (error) return <ErrorBox error={error} />;
@@ -45,7 +46,7 @@ export default function VendorDashboard() {
           { label: '', labelText: 'Action', render: (s) => (s.status === 'rejected' && s.product?.active ? <Link className="btn btn-ghost xs" to="/vendor/price-input"><Icon name="edit3" />Resubmit</Link> : null) },
         ]} /><Pager total={rows.length} page={cur} size={10} onPage={setPage} /></section>
       <aside className="stack-gap">
-        <section className="card"><div className="card-head"><h2>Announcements</h2></div><ul className="ann">{(ann.data?.announcements || []).map((a) => <li key={a.id}><b>{a.title}</b><p>{a.body}</p><span className="muted small">{fmtDate(a.date)}</span></li>)}</ul></section>
+        <section className="card"><div className="card-head"><h2>Announcements</h2></div><ul className="ann">{annRows.map((a) => <li key={a.id}><b>{a.title}</b><p>{a.body}</p><span className="muted small">{fmtDate(a.date)}</span></li>)}</ul>{annPager}</section>
         <section className="card"><h2>My categories</h2><div className="tags">{user.groups.map((g) => <span key={g} className="tag lg"><span className={`gt-ico xs g-${g}`}><Icon name={groupById(g).icon} /></span>{groupById(g).name}</span>)}</div><p className="muted small">Change these in <Link to="/vendor/profile">My profile</Link>.</p></section>
       </aside></div>
   </>;

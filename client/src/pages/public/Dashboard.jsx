@@ -4,7 +4,7 @@ import { projection } from '@npw/shared/analytics.js';
 import { api } from '../../api.js';
 import { useApi, useTitle } from '../../hooks.js';
 import { fmtDate, norm, chartPoints } from '../../lib/format.js';
-import { Icon, Money, Pct, Table, Empty, ErrorBox, Loading } from '../../components/ui.jsx';
+import { Icon, Money, Pct, Table, Empty, ErrorBox, Loading, usePaged } from '../../components/ui.jsx';
 import { PublicHeader, PublicFooter } from '../../components/Layout.jsx';
 import { LineChart, ChartTable, Sparkline, SERIES_COLORS } from '../../components/charts.jsx';
 import { GroupChips, GroupIndexChart, PeriodSelect, fromWeek } from '../../components/Trends.jsx';
@@ -24,6 +24,7 @@ export default function PublicDashboard() {
 
   const products = data?.products || [];
   const byGroup = useMemo(() => Object.fromEntries(GROUPS.map((g) => [g.id, products.filter((p) => p.groupId === g.id)])), [products]);
+  const [sumRows, sumPager] = usePaged(byGroup[group] || [], 10, group, 'product');
   const hits = useMemo(() => { const v = norm(search.trim()); return v ? products.filter((p) => norm(`${p.name} ${p.subgroup} ${groupById(p.groupId).name}`).includes(v)).slice(0, 20) : null; }, [search, products]);
   const showTrend = (pid) => { setTrend((t) => ({ ...t, mode: 'product', product: pid })); trendsRef.current?.scrollIntoView({ behavior: 'smooth' }); };
   const pickGroup = (gid) => { setGroup(gid); sumRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); sumSelect.current?.focus({ preventScroll: true }); };
@@ -64,14 +65,14 @@ export default function PublicDashboard() {
           <div className="card">
             <div className="card-head wrap-gap"><div><h2 id="sum-h">Weekly price summary</h2><p className="muted small">Highest approved vendor price, week of {data ? fmtDate(data.weekStart) : '...'}.</p></div>
               <div className="field inline"><label htmlFor="sum-group">Group</label><select id="sum-group" ref={sumSelect} value={group} onChange={(e) => setGroup(e.target.value)}>{GROUPS.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></div></div>
-            {data ? <Table caption={`Weekly price summary for ${groupById(group).name}`} empty="No products in this group." rows={byGroup[group] || []} cols={[
+            {data ? <><Table caption={`Weekly price summary for ${groupById(group).name}`} empty="No products in this group." rows={sumRows} cols={[
               { label: 'Product', render: (p) => <><b>{productLabel(p)}</b>{sub(p) ? <div className="muted small">{p.subgroup}</div> : null}</> },
               { label: 'Unit', render: (p) => p.unit },
               { label: 'Highest this week', cls: 'num', render: (p) => (p.price != null ? <b><Money v={p.price} /></b> : <span className="muted">No approved report</span>) },
               { label: 'Last week (highest)', cls: 'num', render: (p) => <Money v={p.prev} /> },
               { label: 'Change', cls: 'num', render: (p) => <Pct v={p.change} /> },
               { label: 'Vendor reports', cls: 'num', render: (p) => p.count || '-' },
-            ]} /> : <Loading />}
+            ]} />{sumPager}</> : <Loading />}
           </div>
         </section>
 

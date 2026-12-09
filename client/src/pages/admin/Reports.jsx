@@ -7,7 +7,7 @@ import { useAuth } from '../../auth.jsx';
 import { useApi, useTitle } from '../../hooks.js';
 import { download, chartPoints } from '../../lib/format.js';
 import { buildPdf, buildXlsx } from '../../lib/export.js';
-import { Icon, Money, Pct, Empty, ErrorBox, Loading, PageHead } from '../../components/ui.jsx';
+import { Icon, Money, Pct, Empty, ErrorBox, Loading, PageHead, usePaged } from '../../components/ui.jsx';
 import { useToast } from '../../components/feedback.jsx';
 import { LineChart, SERIES_COLORS } from '../../components/charts.jsx';
 
@@ -29,6 +29,7 @@ export default function Reports() {
   const query = type === 'daily' ? `date=${f.date}&group=${f.group}` : type === 'monthly' ? `month=${f.month}&group=${f.group}` : type === 'market' ? `weeks=${f.weeks}&group=${f.group}` : `product=${encodeURIComponent(f.product)}&market=${f.market}&period=${f.period}&proj=${f.proj ? 1 : 0}`;
   const report = useApi(type === 'daily' && !f.date ? null : `/reports/${type}?${query}`);
   const r = report.data;
+  const [shown, pager] = usePaged(r?.rows || [], 15, `${type}|${query}`, 'row');
   const series = useMemo(() => r?.chart?.map((s, i) => ({ name: s.name, dashed: s.dashed, color: SERIES_COLORS[i], points: chartPoints(s.points) })) || null, [r]);
   useEffect(() => { if (!f.date && meta?.today) set({ date: meta.today }); }, [meta, f.date]);
 
@@ -61,8 +62,8 @@ export default function Reports() {
       {report.error ? <ErrorBox error={report.error} /> : !r || report.loading ? <Loading>Building report...</Loading> : <>
         {series ? <LineChart series={series} format={pesoFmt} ariaLabel={r.title} /> : null}
         {r.rows.length ? <><div className="table-wrap"><table className="tbl"><thead><tr>{r.columns.map((c) => <th key={c.label} scope="col" className={c.num ? 'num' : ''}>{c.label}</th>)}</tr></thead>
-          <tbody>{r.rows.slice(0, 400).map((row, ri) => <tr key={ri}>{row.map((v, i) => <td key={i} className={r.columns[i].num ? 'num' : ''} data-label={r.columns[i].label}><div className="cell">{cell(v, r.columns[i])}</div></td>)}</tr>)}</tbody></table></div>
-          <p className="muted small">{r.rows.length} row{r.rows.length === 1 ? '' : 's'}{r.rows.length > 400 ? ' (first 400 shown; exports include all)' : ''}.</p></>
+          <tbody>{shown.map((row, ri) => <tr key={ri}>{row.map((v, i) => <td key={i} className={r.columns[i].num ? 'num' : ''} data-label={r.columns[i].label}><div className="cell">{cell(v, r.columns[i])}</div></td>)}</tr>)}</tbody></table></div>
+          {pager}</>
           : <Empty icon="file">{r.empty}</Empty>}
       </>}
     </div>

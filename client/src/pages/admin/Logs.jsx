@@ -9,7 +9,7 @@ export default function Logs() {
   const [q, setQ] = useState(''); const [page, setPage] = useState(1);
   const dq = useDebounced(q);
   const rows = useMemo(() => { const nq = norm(dq); return (data?.logs || []).filter((l) => !nq || norm(`${l.actor} ${l.action} ${l.target}`).includes(nq)); }, [data, dq]);
-  const [pageRows, cur] = paginate(rows, page, 15);
+  const [pageRows, cur] = paginate(rows, page, 10);
   return <>
     <PageHead title="Audit logs" />
     <div className="card"><div className="toolbar"><div className="search-box"><label htmlFor="lg-q" className="sr-only">Search logs</label><Icon name="search" /><input id="lg-q" type="search" placeholder="Search actor, action or target..." value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></div></div>
@@ -18,6 +18,6 @@ export default function Logs() {
         { label: 'Actor', render: (l) => <b>{l.actor}</b> },
         { label: 'Action', render: (l) => l.action },
         { label: 'Target', render: (l) => l.target },
-      ]} /><Pager total={rows.length} page={cur} size={15} onPage={setPage} /></>}</div>
+      ]} /><Pager total={rows.length} page={cur} size={10} onPage={setPage} /></>}</div>
   </>;
 }
