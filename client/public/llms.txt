@@ -1,0 +1,17 @@
+# Naval Public Market Price Watch
+
+> Weekly prices for agricultural goods at the Naval Public Market in Naval, Biliran, Philippines. Run by the Municipal Agricultural Services Office (MASO).
+
+Vendors submit prices for their stalls each week. MASO reviews each submission, and approved prices are published on the public dashboard. The figure shown for each product is the highest approved vendor price for that week.
+
+## Public pages
+
+- [Market dashboard](/): this week's prices by commodity group, the weekly summary table, price trend charts and a short FAQ.
+
+## Public data
+
+- [Weekly summary](/api/public/summary): JSON with the current week, commodity groups and product prices.
+
+## Commodity groups
+
+Rice and corn, spices, vegetables, fruits, chicken, pork, beef, carabeef, eggs, fish, seafood and other basic goods.

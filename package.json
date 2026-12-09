@@ -1,0 +1,29 @@
+{
+  "name": "naval-price-watch",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Naval Public Market Agricultural Price Watch System",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "db:up": "docker compose up -d mongo",
+    "db:down": "docker compose down",
+    "dev": "concurrently -k -n api,web -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm run start -w server",
+    "seed": "npm run seed -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  },
+  "overrides": {
+    "esbuild": "npm:esbuild-wasm@^0.28.2",
+    "rollup": "npm:@rollup/wasm-node@^4.70.1"
+  }
+}
