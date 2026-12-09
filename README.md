@@ -1,6 +1,6 @@
-# Naval Public Market Agricultural Price Watch
+# Public Market Price Watch
 
-Weekly commodity prices for the Naval Public Market. Vendors submit prices, MASO staff review them, and the public sees the approved weekly highs.
+Weekly commodity prices for a public market. Vendors submit prices, administrators review them, and the public sees the approved weekly highs.
 
 Built with MongoDB, Express, React and Node.js. Prices in the demo are sample data.
 
@@ -51,7 +51,7 @@ Set these in `.env` first:
 | Role | Login | Password |
 | --- | --- | --- |
 | Vendor | stall `A-01` | `vendor123` |
-| Admin | `admin@maso.demo` | `admin123` |
+| Admin | `admin@pricewatch.demo` | `admin123` |
 
 ## Notes
 

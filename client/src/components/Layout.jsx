@@ -18,7 +18,7 @@ export function PublicHeader({ home = false }) {
     <>
       <a className="skip" href="#main">Skip to main content</a>
       <header className="pub-header"><div className="wrap pub-header-in">
-        <Link to="/" className="brand-link"><img className="logo" src="/logo.svg" alt="" width="38" height="38" /><span><b>Naval Public Market</b><small>Agricultural Price Watch</small></span></Link>
+        <Link to="/" className="brand-link"><img className="logo" src="/logo.svg" alt="" width="38" height="38" /><span><b>Price Watch</b><small>Public market prices</small></span></Link>
         <nav className="pub-nav" aria-label="Page sections">{home ? <><a href="#prices">Prices</a><a href="#trends">Trends</a><a href="#guide">Guide</a><a href="#faq">FAQ</a><a href="#support">Support</a></> : <Link to="/">Market dashboard</Link>}</nav>
         <div className="pub-actions"><ThemeToggle /><Link className="btn btn-ghost sm" to="/auth">Login</Link><Link className="btn btn-primary sm" to="/auth?tab=register">Register</Link></div>
       </div></header>
@@ -30,8 +30,8 @@ export function PublicHeader({ home = false }) {
 export function PublicFooter() {
   return (
     <footer className="pub-footer"><div className="wrap foot-grid">
-      <div><b>Naval Public Market Agricultural Price Watch</b><p className="muted small">Municipal Agricultural Services Office (MASO)</p></div>
-      <div><b>Pages</b><ul><li><Link to="/">Market dashboard</Link></li><li><Link to="/auth">Vendor &amp; MASO sign in</Link></li><li><Link to="/auth?tab=register">Vendor registration</Link></li></ul></div>
+      <div><b>Public Market Price Watch</b><p className="muted small">Weekly prices from market vendors.</p></div>
+      <div><b>Pages</b><ul><li><Link to="/">Market dashboard</Link></li><li><Link to="/auth">Vendor &amp; admin sign in</Link></li><li><Link to="/auth?tab=register">Vendor registration</Link></li></ul></div>
       <div><b>About the data</b><p className="muted small">Prices are the highest approved vendor price for each week.</p></div>
     </div><div className="wrap foot-bottom muted small">© {new Date().getFullYear()} Price Watch</div></footer>
   );
@@ -70,9 +70,9 @@ export function Shell({ role }) {
     <ShellCtx.Provider value={{ refreshBadges }}>
       <div className="shell">
         <aside className="sidebar" id="sidebar" ref={sidebar} aria-label={`${role === 'admin' ? 'Administrator' : 'Vendor'} navigation`}>
-          <div className="brand"><Link to="/" className="brand-link" title="Public market dashboard"><img className="logo" src="/logo.svg" alt="" width="38" height="38" /><span><b>Price Watch</b><small>Naval Public Market</small></span></Link>
+          <div className="brand"><Link to="/" className="brand-link" title="Public market dashboard"><img className="logo" src="/logo.svg" alt="" width="38" height="38" /><span><b>Price Watch</b><small>Public market prices</small></span></Link>
             <button className="icon-btn only-mobile" aria-label="Close navigation" onClick={() => { setNavOpen(false); openBtn.current?.focus(); }}><Icon name="x" /></button></div>
-          <p className={`role-chip ${role}`}>{role === 'admin' ? <><Icon name="key" />MASO Administrator</> : <><Icon name="store" />Vendor · Stall {user.stall}</>}</p>
+          <p className={`role-chip ${role}`}>{role === 'admin' ? <><Icon name="key" />Administrator</> : <><Icon name="store" />Vendor · Stall {user.stall}</>}</p>
           <nav><ul>{nav.map(([href, label, ic]) => <li key={href}><NavLink to={href}><Icon name={ic} /><span>{label}</span>
             {href === '/admin/price-validation' && badges.pending ? <span className="count" aria-label={`${badges.pending} pending`}>{badges.pending}</span> : null}
             {href === '/admin/notifications' && badges.unread ? <span className="count" aria-label={`${badges.unread} unread`}>{badges.unread}</span> : null}</NavLink></li>)}</ul></nav>
@@ -105,7 +105,7 @@ export function Shell({ role }) {
 export function RequireRole({ role }) {
   const { user } = useAuth(); const loc = useLocation(); const toast = useToast();
   const signedOut = user === null;
-  useEffect(() => { if (signedOut) toast(`Please sign in as ${role === 'admin' ? 'a MASO administrator' : 'a vendor'} to continue.`, 'info'); }, [signedOut, role, toast]);
+  useEffect(() => { if (signedOut) toast(`Please sign in as ${role === 'admin' ? 'an administrator' : 'a vendor'} to continue.`, 'info'); }, [signedOut, role, toast]);
   if (signedOut) return <Navigate to={`/auth?role=${role}&next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
   if (user.role !== role) return <Forbidden user={user} need={role} />;
   return <Shell role={role} />;
@@ -113,7 +113,7 @@ export function RequireRole({ role }) {
 
 export function Forbidden({ user, need }) {
   return (
-    <div className="center-page"><div className="card narrow"><Icon name="alert" className="big warn" /><h1>This area is for {need === 'admin' ? 'MASO administrators' : 'vendors'}</h1>
+    <div className="center-page"><div className="card narrow"><Icon name="alert" className="big warn" /><h1>This area is for {need === 'admin' ? 'administrators' : 'vendors'}</h1>
       <p>You are signed in as <b>{user.name}</b> ({user.role === 'admin' ? 'administrator' : 'vendor'}).</p>
       <div className="row-actions center"><Link className="btn btn-primary" to={user.role === 'admin' ? '/admin/dashboard' : '/vendor/dashboard'}>Go to my dashboard</Link><Link className="btn btn-ghost" to="/">Public dashboard</Link></div></div></div>
   );

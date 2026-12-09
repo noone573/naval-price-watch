@@ -37,7 +37,7 @@ export default function AuthPage() {
         <section className="card auth-card">
           <h1>Sign in or register</h1>
           <div className="tabs" role="tablist" aria-label="Account type" ref={tabsRef} onKeyDown={onTabKey}>
-            {tabBtn('vendor', 'store', 'Vendor sign in')}{tabBtn('admin', 'key', 'MASO admin')}{tabBtn('register', 'plus', 'Vendor registration')}
+            {tabBtn('vendor', 'store', 'Vendor sign in')}{tabBtn('admin', 'key', 'Admin')}{tabBtn('register', 'plus', 'Vendor registration')}
           </div>
           <div role="tabpanel" id="p-vendor" aria-labelledby="t-vendor" hidden={tab !== 'vendor'}><VendorLogin onLogin={onLogin} fill={fill?.kind === 'vendor' ? fill : null} /></div>
           <div role="tabpanel" id="p-admin" aria-labelledby="t-admin" hidden={tab !== 'admin'}><AdminLogin onLogin={onLogin} fill={fill?.kind === 'admin' ? fill : null} /></div>
@@ -47,7 +47,7 @@ export default function AuthPage() {
           <h2 id="dc-h"><Icon name="info" />Demo accounts</h2>
           <dl className="dl compact">
             <dt>Vendor</dt><dd>Stall <code>A-01</code> · password <code>vendor123</code></dd>
-            <dt>MASO admin</dt><dd><code>admin@maso.demo</code> · password <code>admin123</code></dd>
+            <dt>Admin</dt><dd><code>admin@pricewatch.demo</code> · password <code>admin123</code></dd>
           </dl>
           <button className="btn btn-ghost sm" onClick={() => { setTab('vendor'); setFill({ kind: 'vendor', n: Date.now() }); }}>Fill vendor demo</button>{' '}
           <button className="btn btn-ghost sm" onClick={() => { setTab('admin'); setFill({ kind: 'admin', n: Date.now() }); }}>Fill admin demo</button>
@@ -87,7 +87,7 @@ function AdminLogin({ onLogin, fill }) {
   const ref = useRef(null); const pw = useRef(null); const codeRef = useRef(null); const emailRef = useRef(null);
   const toast = useToast();
   useFocusFirstError(ref, errors);
-  useEffect(() => { if (fill) { setOtp(null); setF({ email: 'admin@maso.demo', password: 'admin123' }); setTimeout(() => pw.current?.focus()); } }, [fill]);
+  useEffect(() => { if (fill) { setOtp(null); setF({ email: 'admin@pricewatch.demo', password: 'admin123' }); setTimeout(() => pw.current?.focus()); } }, [fill]);
   useEffect(() => {
     if (!otp) return;
     const tick = () => { const s = Math.max(0, Math.round((new Date(otp.expiresAt) - Date.now()) / 1000)); setLeft(s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'expired'); };
@@ -163,7 +163,7 @@ function Register() {
   if (done) return (
     <div className="success-panel"><Icon name="checkCircle" className="big ok" /><h2>Registration received</h2>
       <p>Stall <b>{done.stall}</b> ({done.business}) is now <span className="badge badge-warn"><Icon name="clock" />Pending approval</span>.</p>
-      <p className="muted">A MASO administrator must activate the account under <b>Vendors</b> before you can sign in.</p><Link className="btn btn-primary" to="/">Back to market prices</Link></div>
+      <p className="muted">An administrator must activate the account under <b>Vendors</b> before you can sign in.</p><Link className="btn btn-primary" to="/">Back to market prices</Link></div>
   );
   const txt = (k, label, props = {}) => <Field id={`r-${k}`} label={label} required={!props.optional} optional={props.optional} error={errors[k]} hint={props.hint}><input {...inv(`r-${k}`, errors[k], props.hint)} value={f[k]} onChange={set(k)} {...props.input} /></Field>;
   return (
@@ -177,7 +177,7 @@ function Register() {
         {errors.groups ? <p className="field-error"><Icon name="alert" />{errors.groups}</p> : null}</fieldset>
       {txt('password', 'Password', { hint: 'At least 8 characters with a letter and a number.', input: { type: 'password', autoComplete: 'new-password' } })}
       {txt('password2', 'Confirm password', { input: { type: 'password', autoComplete: 'new-password' } })}
-      <div className="span-2"><label className="check"><input type="checkbox" checked={f.ack} onChange={set('ack')} aria-invalid={errors.ack ? 'true' : undefined} /> I understand my registration must be activated by a MASO administrator before I can sign in.</label>
+      <div className="span-2"><label className="check"><input type="checkbox" checked={f.ack} onChange={set('ack')} aria-invalid={errors.ack ? 'true' : undefined} /> I understand my registration must be activated by an administrator before I can sign in.</label>
         {errors.ack ? <p className="field-error"><Icon name="alert" />{errors.ack}</p> : null}</div>
       <FormError className="span-2">{err}</FormError>
       <BusyButton className="btn btn-primary span-2" type="submit" busy={busy} busyLabel="Submitting...">Submit registration</BusyButton>

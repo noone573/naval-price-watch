@@ -18,7 +18,7 @@ export default function Markets() {
     try { await api.del(`/markets/${m.id}`); toast('Market removed.'); reload(); } catch (e) { toast(e.message, 'error'); }
   };
   return <>
-    <PageHead title="Markets" sub="Markets monitored by MASO, their collectors and schedules." actions={<button className="btn btn-primary" onClick={() => setEditing('new')}><Icon name="plus" />Add market</button>} />
+    <PageHead title="Markets" sub="Monitored markets, their collectors and schedules." actions={<button className="btn btn-primary" onClick={() => setEditing('new')}><Icon name="plus" />Add market</button>} />
     {error ? <ErrorBox error={error} /> : !data ? <Loading /> : <div className="mcards">{data.markets.length ? data.markets.map((m) => (
       <article key={m.id} className="card mcard"><div className="card-head"><h2>{m.name}</h2><StatusBadge status={m.status} /></div>
         <dl className="dl compact"><dt><Icon name="map" />Location</dt><dd>{m.location}</dd><dt><Icon name="user" />Collector</dt><dd>{m.collector}</dd><dt><Icon name="store" />Sections</dt><dd>{m.sections || '-'}</dd><dt><Icon name="clock" />Schedule</dt><dd>{m.schedule || '-'}</dd><dt><Icon name="clipboard" />Field records</dt><dd>{m.records} · last {m.lastRecord ? fmtDate(m.lastRecord) : 'never'}</dd></dl>

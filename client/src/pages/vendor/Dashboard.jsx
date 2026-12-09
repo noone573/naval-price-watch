@@ -41,7 +41,7 @@ export default function VendorDashboard() {
           { label: 'Date', render: (s) => fmtDate(s.date) },
           { label: 'Product', render: (s) => (s.product ? <><b>{productLabel(s.product)}</b><div className="muted small">{groupById(s.product.groupId).short}{s.product.subgroup && !productLabel(s.product).includes(s.product.subgroup) ? ' · ' + s.product.subgroup : ''}</div></> : <span className="muted">Product removed</span>) },
           { label: 'Price', cls: 'num', render: (s) => <b><Money v={s.price} unit={s.product?.unit} /></b> },
-          { label: 'Status', render: (s) => <><StatusBadge status={s.status} />{s.status === 'rejected' && s.reviewNote ? <div className="reject-note"><b>Reason:</b> {s.reviewNote}</div> : null}{s.status === 'pending' ? <div className="muted small">Waiting for MASO review</div> : null}</> },
+          { label: 'Status', render: (s) => <><StatusBadge status={s.status} />{s.status === 'rejected' && s.reviewNote ? <div className="reject-note"><b>Reason:</b> {s.reviewNote}</div> : null}{s.status === 'pending' ? <div className="muted small">Waiting for review</div> : null}</> },
           { label: '', labelText: 'Action', render: (s) => (s.status === 'rejected' && s.product?.active ? <Link className="btn btn-ghost xs" to="/vendor/price-input"><Icon name="edit3" />Resubmit</Link> : null) },
         ]} /><Pager total={rows.length} page={cur} size={10} onPage={setPage} /></section>
       <aside className="stack-gap">

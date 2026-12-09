@@ -27,7 +27,7 @@ export default function Users() {
   };
   const error = admins.error || vendors.error;
   return <>
-    <PageHead title="Users" sub="All accounts that can sign in: MASO administrators and vendors." actions={<button className="btn btn-primary" onClick={() => setEditing('new')}><Icon name="plus" />Add administrator</button>} />
+    <PageHead title="Users" sub="All accounts that can sign in: administrators and vendors." actions={<button className="btn btn-primary" onClick={() => setEditing('new')}><Icon name="plus" />Add administrator</button>} />
     <div className="card"><div className="toolbar"><div className="search-box"><label htmlFor="us-q" className="sr-only">Search users</label><Icon name="search" /><input id="us-q" type="search" placeholder="Search name, email or stall..." value={q} onChange={(e) => setQ(e.target.value)} /></div>
       <div className="field inline"><label htmlFor="us-r">Role</label><select id="us-r" value={role} onChange={(e) => setRole(e.target.value)}><option value="">All roles</option><option value="admin">Administrators</option><option value="vendor">Vendors</option></select></div></div>
       {error ? <ErrorBox error={error} /> : !admins.data || !vendors.data ? <Loading /> : <Table caption="User accounts" rows={rows} rowKey={(r) => r.key} empty="No accounts match." cols={[

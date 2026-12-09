@@ -33,7 +33,7 @@ export default function AdminDashboard() {
       {kpi('Monitored products', k.activeProducts, 'tag', `${k.inactiveProducts} inactive`, '/admin/products')}
       {kpi('Active vendors', k.activeVendors, 'store', `${k.pendingVendors} awaiting approval`, '/admin/vendors')}
       {kpi('Pending submissions', k.pendingSubmissions, 'clock', 'Need review', '/admin/price-validation', k.pendingSubmissions ? 'warn' : '')}
-      {kpi('Price updates this week', k.updatesThisWeek, 'chart', 'Vendor + MASO records', '/admin/reports')}
+      {kpi('Price updates this week', k.updatesThisWeek, 'chart', 'Vendor + field records', '/admin/reports')}
     </div>
     <div className="grid-2">
       <section className="card span-2-lg"><div className="card-head"><div><h2>Weekly price trends</h2><p className="muted small">Price index by group, first week = 100.</p></div>

@@ -17,7 +17,7 @@ export function useApi(path) {
 
 export function useTitle(title, { full = false } = {}) {
   useEffect(() => {
-    document.title = full ? title : `${title} · Naval Public Market Price Watch`;
+    document.title = full ? title : `${title} · Public Market Price Watch`;
     const path = window.location.pathname;
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', window.location.origin + path);
     document.querySelector('meta[name="robots"]')?.setAttribute('content', path === '/' ? 'index, follow' : 'noindex, nofollow');

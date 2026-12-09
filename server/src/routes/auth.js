@@ -20,8 +20,8 @@ r.post('/vendor/login', limiter, async (req, res) => {
   if (!stall || !pw) throw new HttpError(400, 'Enter your stall number and password.');
   const v = await Vendor.findOne({ stall });
   if (!v || !(await bcrypt.compare(pw, v.passwordHash))) throw new HttpError(401, 'Stall number or password is incorrect.');
-  if (v.status === 'pending') throw new HttpError(403, 'Your registration is still waiting for MASO approval.');
-  if (v.status !== 'active') throw new HttpError(403, 'This vendor account is deactivated. Please contact MASO.');
+  if (v.status === 'pending') throw new HttpError(403, 'Your registration is still waiting for approval.');
+  if (v.status !== 'active') throw new HttpError(403, 'This vendor account is deactivated. Please contact the market office.');
   v.lastLogin = new Date(); await v.save();
   setSession(res, { role: 'vendor', id: v.id, sessionVersion: v.sessionVersion });
   req.user = { ...v.toJSON(), role: 'vendor' };

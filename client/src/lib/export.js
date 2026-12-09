@@ -34,7 +34,7 @@ export function buildPdf({ title, subtitle = '', notes = [], columns, rows }) {
     columns.forEach((c, i) => { const s = fit(c.label, widths[i]); text(c.num ? x + widths[i] - 8 - textWidth(s, size) : x, y, s, 'F2'); x += widths[i]; });
     y -= lh + 4;
   };
-  const footer = () => { text(M, 20, `${title} - page ${pageNo}`, 'F1', 7.5); text(PW - M - 220, 20, 'Naval Public Market Price Watch', 'F1', 7.5); };
+  const footer = () => { text(M, 20, `${title} - page ${pageNo}`, 'F1', 7.5); text(PW - M - 220, 20, 'Public Market Price Watch', 'F1', 7.5); };
   header();
   if (!rows.length) { text(M, y, 'No records for this selection.'); }
   rows.forEach((r, ri) => {

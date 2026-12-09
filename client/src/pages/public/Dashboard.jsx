@@ -14,7 +14,7 @@ const sub = (p) => (p.subgroup && !productLabel(p).includes(p.subgroup) ? p.subg
 const pesoFmt = (v) => '₱' + v.toFixed(2);
 
 export default function PublicDashboard() {
-  useTitle('Naval Public Market Price Watch | Weekly market prices in Naval, Biliran', { full: true });
+  useTitle('Public Market Price Watch | Weekly market prices', { full: true });
   const { data, error } = useApi('/public/summary');
   const [group, setGroup] = useState('vegetables');
   const [q, setQ] = useState(''); const [search, setSearch] = useState('');
@@ -34,7 +34,7 @@ export default function PublicDashboard() {
       <main id="main">
         <section className="hero"><div className="wrap">
           <p className="eyebrow"><Icon name="clock" />Week of {data ? fmtDate(data.weekStart, { month: 'long', day: 'numeric', year: 'numeric' }) : '...'}</p>
-          <h1>Naval Public Market Agricultural Price Watch</h1>
+          <h1>Public Market Price Watch</h1>
           <p className="lead">This week's prices for rice, vegetables, meat, fish and more.</p>
           <div className="hero-search" role="search"><label htmlFor="pub-q" className="sr-only">Search commodities by name</label><Icon name="search" />
             <input id="pub-q" type="search" placeholder="Search a commodity - e.g. red onion, bangus, liempo" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') setSearch(q); if (e.key === 'Escape') { setQ(''); setSearch(''); } }} />
@@ -94,18 +94,15 @@ export default function PublicDashboard() {
         <section className="wrap section two-col" id="faq">
           <div><h2>Frequently asked questions</h2>
             <div className="faq">
-              <details><summary>Where do these prices come from?</summary><p>Vendors submit them each week and MASO reviews them. MASO staff also record prices during market visits.</p></details>
+              <details><summary>Where do these prices come from?</summary><p>Vendors submit them each week and the market office reviews them. Field staff also record prices during market visits.</p></details>
               <details><summary>Why is the highest price shown instead of the average?</summary><p>So buyers know the most they may pay this week.</p></details>
-              <details><summary>How often are prices updated?</summary><p>Weekly. A price appears once MASO approves it.</p></details>
+              <details><summary>How often are prices updated?</summary><p>Weekly. A price appears once it is approved.</p></details>
               <details><summary>Are the forecasts official?</summary><p>No. The dashed line is a simple trend projection.</p></details>
-              <details><summary>Do I need an account?</summary><p>No. Only vendors and MASO staff sign in.</p></details>
+              <details><summary>Do I need an account?</summary><p>No. Only vendors and market staff sign in.</p></details>
             </div></div>
           <div id="support"><h2>Support</h2>
             <div className="card support">
-              <p>Questions about prices, vendor registration or corrections? Contact MASO.</p>
-              <dl className="dl">
-                <dt><Icon name="map" />Office</dt><dd>Municipal Agricultural Services Office, Naval, Biliran</dd>
-              </dl>
+              <p>Questions about prices, vendor registration or corrections? Contact the market office.</p>
             </div></div>
         </section>
       </main>

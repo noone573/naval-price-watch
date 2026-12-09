@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "React (Vite) client for the Naval Public Market Price Watch",
+  "description": "React (Vite) client for the Public Market Price Watch",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

@@ -8,7 +8,7 @@ import { norm } from '../lib/format.js';
 import { Icon, Money, Pct, Empty, ErrorBox, Loading, OriginTag, Field, inv, FormError, BusyButton, useFocusFirstError } from './ui.jsx';
 import { useToast } from './feedback.jsx';
 
-const SOURCES = ['Local farm (Naval)', 'Ormoc City', 'Tacloban City', 'Cebu City', 'Caibiran', 'Almeria', 'Kawayan', 'Biliran', 'Local fishermen', 'Supplier delivery'];
+const SOURCES = ['Local farm', 'Nearby farms', 'Wholesale market', 'Provincial supplier', 'City supplier', 'Local fishermen', 'Supplier delivery'];
 const sub = (p) => (p.subgroup && !productLabel(p).includes(p.subgroup) ? p.subgroup : '');
 const defaultRiceType = (p) => {
   if (!p || p.groupId !== 'rice') return '';
@@ -19,7 +19,7 @@ const defaultRiceType = (p) => {
 export default function PriceForm({ mode = 'vendor', onSaved, onViewList, viewListLabel }) {
   const { user, meta } = useAuth();
   const { data, error, reload } = useApi('/products');
-  const markets = useApi(mode === 'maso' ? '/markets' : null);
+  const markets = useApi(mode === 'field' ? '/markets' : null);
   const [st, setSt] = useState({ step: 1, groupId: null, productId: null, custom: false, q: '', gq: '', done: null });
   const set = (patch) => setSt((s) => ({ ...s, ...patch }));
   const myGroups = mode === 'vendor' ? user.groups : [];
@@ -29,7 +29,7 @@ export default function PriceForm({ mode = 'vendor', onSaved, onViewList, viewLi
   useEffect(() => { root.current?.querySelector(st.done ? '#pi-done' : st.step === 2 ? '#pi-q' : st.step === 3 ? '#pf input:not([type=hidden]), #pf select' : null)?.focus(); }, [st.step, st.done]);
 
   if (error) return <ErrorBox error={error} />;
-  if (!data || (mode === 'maso' && !markets.data)) return <div className="card"><Loading /></div>;
+  if (!data || (mode === 'field' && !markets.data)) return <div className="card"><Loading /></div>;
 
   const steps = ['Commodity group', 'Product / variety', 'Price details'];
   let body;
@@ -38,9 +38,9 @@ export default function PriceForm({ mode = 'vendor', onSaved, onViewList, viewLi
     body = (
       <div className="success-panel" tabIndex={-1} id="pi-done">
         <div className="success-ico"><Icon name="checkCircle" /></div>
-        <h2>{mode === 'maso' ? 'Field record saved' : 'Price submitted for review'}</h2>
-        <p>{mode === 'maso' ? <>{d.name} at <b><Money v={d.price} unit={d.unit} /></b> was saved as a <OriginTag origin="maso" /> record for {d.market} on {d.date}.</>
-          : <>{d.name} at <b><Money v={d.price} unit={d.unit} /></b> was sent to MASO. Current status: <span className="badge badge-warn"><Icon name="clock" />Pending review</span>. You'll see the result on your dashboard.</>}</p>
+        <h2>{mode === 'field' ? 'Field record saved' : 'Price submitted for review'}</h2>
+        <p>{mode === 'field' ? <>{d.name} at <b><Money v={d.price} unit={d.unit} /></b> was saved as a <OriginTag origin="field" /> record for {d.market} on {d.date}.</>
+          : <>{d.name} at <b><Money v={d.price} unit={d.unit} /></b> was sent for review. Current status: <span className="badge badge-warn"><Icon name="clock" />Pending review</span>. You'll see the result on your dashboard.</>}</p>
         <div className="row-actions center"><button className="btn btn-primary" onClick={() => set({ done: null, step: 1, productId: null, custom: false })}><Icon name="plus" />Enter another price</button>
           {onViewList ? <button className="btn btn-ghost" onClick={onViewList}>{viewListLabel}</button> : null}</div>
       </div>
@@ -108,7 +108,7 @@ function PriceDetails({ mode, groupId, product: p, allInGroup, markets, units, t
       if (!c.cname.trim()) es.cname = 'Enter the variety name.'; else if (allInGroup.some((x) => norm(x.name) === norm(c.cname.trim()))) es.cname = 'This variety already exists in the list - go back and select it.';
       if (subs.length && !c.csub) es.csub = 'Choose a subgroup.';
     }
-    if (mode === 'maso') {
+    if (mode === 'field') {
       if (!c.date) es.date = 'Choose the collection date.'; else if (today && c.date > today) es.date = 'Date cannot be in the future.';
       if (!c.collector.trim()) es.collector = 'Enter the collector name.';
       if (!c.market) es.market = 'Choose an active market.';
@@ -119,13 +119,13 @@ function PriceDetails({ mode, groupId, product: p, allInGroup, markets, units, t
     setBusy(true);
     const body = { values: v, ...(p ? { productId: p.id } : { custom: { groupId, name: c.cname.trim(), subgroup: c.csub, unit: c.cunit } }) };
     try {
-      if (mode === 'maso') {
+      if (mode === 'field') {
         const r = await api.post('/field-records', { ...body, marketId: c.market, date: c.date, collector: c.collector.trim() });
         toast('Field record saved.');
         onDone({ name: productLabel(r.product), price: r.record.price, unit: r.product.unit, market: r.market.name, date: c.date });
       } else {
         const r = await api.post('/submissions', body);
-        toast('Price submitted - pending MASO review.');
+        toast('Price submitted - pending review.');
         onDone({ name: productLabel(r.product), price: r.submission.price, unit: r.product.unit });
       }
     } catch (ex) {
@@ -155,15 +155,15 @@ function PriceDetails({ mode, groupId, product: p, allInGroup, markets, units, t
   return <>
     <div className="step-head"><button type="button" className="btn btn-ghost sm" onClick={onBack}><Icon name="chevronLeft" />Change product</button>
       <h2 className="step-title">{p ? productLabel(p) : 'New variety'}<span className="muted small"> · {g.name}{p && sub(p) ? ' · ' + sub(p) : ''}</span></h2></div>
-    {mode === 'maso' ? <div className="alert alert-maso"><Icon name="clipboard" /><div>Saved as a MASO field record. No approval needed.</div></div>
-      : <div className="alert alert-info"><Icon name="info" /><div>MASO reviews each price before it is published.</div></div>}
+    {mode === 'field' ? <div className="alert alert-field"><Icon name="clipboard" /><div>Saved as a field record. No approval needed.</div></div>
+      : <div className="alert alert-info"><Icon name="info" /><div>Each price is reviewed before it is published.</div></div>}
     <form id="pf" className="form-grid" noValidate onSubmit={submit} ref={ref}>
       {!p ? <>
         <Field id="pf-cname" label="Variety name" required error={errors.cname}><input {...inv('pf-cname', errors.cname)} maxLength={60} placeholder="e.g. Jasmine (Local)" value={c.cname} onChange={setCv('cname')} /></Field>
         {subs.length ? <Field id="pf-csub" label="Subgroup" required error={errors.csub}><select {...inv('pf-csub', errors.csub)} value={c.csub} onChange={setCv('csub')}><option value="">Select...</option>{subs.map((s) => <option key={s}>{s}</option>)}</select></Field> : null}
         <Field id="pf-cunit" label="Unit" required error={errors.cunit}><select {...inv('pf-cunit', errors.cunit)} value={c.cunit} onChange={setCv('cunit')}>{units.map((u) => <option key={u}>{u}</option>)}</select></Field>
       </> : null}
-      {mode === 'maso' ? <>
+      {mode === 'field' ? <>
         <Field id="pf-market" label="Market" required error={errors.market}><select {...inv('pf-market', errors.market)} value={c.market} onChange={setCv('market')}>{markets.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></Field>
         <Field id="pf-date" label="Collection date" required error={errors.date}><input {...inv('pf-date', errors.date)} type="date" max={today} value={c.date} onChange={setCv('date')} /></Field>
         <Field id="pf-collector" label="Collected by" required error={errors.collector}><input {...inv('pf-collector', errors.collector)} maxLength={80} value={c.collector} onChange={setCv('collector')} /></Field>
@@ -171,7 +171,7 @@ function PriceDetails({ mode, groupId, product: p, allInGroup, markets, units, t
       {g.fields.map(control)}
       <div className="form-actions span-2"><p className="muted small"><span className="req">*</span> Required field</p><div className="spacer" />
         <button type="button" className="btn btn-ghost" onClick={onBack}>Back</button>
-        <BusyButton type="submit" busy={busy} busyLabel="Saving...">{mode === 'maso' ? <><Icon name="clipboard" />Save field record</> : <><Icon name="upload" />Submit for review</>}</BusyButton></div>
+        <BusyButton type="submit" busy={busy} busyLabel="Saving...">{mode === 'field' ? <><Icon name="clipboard" />Save field record</> : <><Icon name="upload" />Submit for review</>}</BusyButton></div>
       <FormError className="span-2">{formErr}</FormError>
       <FormError warn className="span-2">{warn}</FormError>
     </form>

@@ -31,7 +31,7 @@ const VENDOR_SEED = [
   ['D-01', 'Grace Domingo', 'Domingo Fish Vendor', ['fish', 'seafood']], ['D-02', 'Roberto Salazar', 'Salazar Seafoods', ['fish', 'seafood']],
   ['D-03', 'Carmen Torres', 'Torres Sari-sari Produce', ['rootcrops', 'spices', 'basic']], ['E-01', 'Daniel Lim', 'Lim Fresh Produce', ['vegetables', 'fruits']],
 ];
-const SOURCES = ['Ormoc City', 'Tacloban City', 'Local farm (Naval)', 'Caibiran', 'Almeria', 'Cebu City', 'Kawayan', 'Biliran', 'Supplier delivery', 'Local fishermen'];
+const SOURCES = ['Local farm', 'Nearby farms', 'Wholesale market', 'Provincial supplier', 'City supplier', 'Local fishermen', 'Supplier delivery'];
 
 export async function seedDatabase({ log = console.log } = {}) {
   const TODAY = startOfDay(new Date());
@@ -45,7 +45,7 @@ export async function seedDatabase({ log = console.log } = {}) {
     id: 'v' + (i + 1), stall, name, business, groups, passwordHash: vendorHash,
     status: stall === 'E-01' ? 'pending' : 'active', phone: '', email: '',
     section: groups.includes('fish') || groups.includes('seafood') ? 'Fish Section' : groups.some((g) => ['pork', 'beef', 'carabeef', 'chicken'].includes(g)) ? 'Meat Section' : 'Dry & Produce Section',
-    marketId: 'm1', permit: '', address: 'Naval, Biliran', suppliers: [{ name: 'Local supplier', location: SOURCES[i % SOURCES.length], items: 'Assorted' }],
+    marketId: 'm1', permit: '', address: 'Town proper', suppliers: [{ name: 'Local supplier', location: SOURCES[i % SOURCES.length], items: 'Assorted' }],
     joined: isoDate(new Date(2023, i % 12, 1 + i)), lastLogin: null,
   }));
 
@@ -60,7 +60,7 @@ export async function seedDatabase({ log = console.log } = {}) {
     else Object.assign(values, { source: SOURCES[Math.floor(r() * SOURCES.length)], volumePurchased: vol, volumeSold: Math.round(vol * (0.5 + r() * 0.45)), prevailingPrice: price, remarks: '' });
     if (g.fields.includes('buyingPrice')) values.buyingPrice = roundPrice(price * (0.78 + r() * 0.1));
     const created = new Date(day.getTime() + (7 + Math.floor(r() * 9)) * 3600000);
-    return { _id: newId('s'), vendorId: v.id, productId: p.id, groupId: p.groupId, price, values, date: isoDate(day), week: weekIndex(day), createdAt: created, status, reviewNote: '', reviewedBy: status === 'approved' ? 'MASO Administrator' : null, reviewedAt: status === 'approved' ? created : null, origin: 'vendor', sample: true };
+    return { _id: newId('s'), vendorId: v.id, productId: p.id, groupId: p.groupId, price, values, date: isoDate(day), week: weekIndex(day), createdAt: created, status, reviewNote: '', reviewedBy: status === 'approved' ? 'Market Administrator' : null, reviewedAt: status === 'approved' ? created : null, origin: 'vendor', sample: true };
   };
   for (const p of products) {
     const sellers = vendors.filter((v) => v.status === 'active' && !overdue.has(v.id) && v.groups.includes(p.groupId));
@@ -79,15 +79,15 @@ export async function seedDatabase({ log = console.log } = {}) {
   for (const [pid, vid, f, note] of [['spices:garlic-native', 'v3', 1.6, 'Price is far above the prevailing range observed this week. Please re-check the per-kg amount.'], ['pork:pork-chop', 'v10', 0.5, 'Entered value appears to be per ½ kg, not per kg. Please resubmit the per-kg price.']]) {
     const p = findP(pid), v = findV(vid); if (!p || !v) continue;
     const s = makeSub(p, v, roundPrice(S(p)[CUR_WEEK] * f), new Date(TODAY.getTime() - DAY), 'rejected');
-    Object.assign(s, { reviewNote: note, reviewedBy: 'MASO Administrator', reviewedAt: new Date(TODAY.getTime() - DAY / 2) });
+    Object.assign(s, { reviewNote: note, reviewedBy: 'Market Administrator', reviewedAt: new Date(TODAY.getTime() - DAY / 2) });
     submissions.push(s);
   }
   const old = findP('rootcrops:cassava');
   submissions.push(makeSub(old, findV('v15'), roundPrice(S(old)[CUR_WEEK - 2]), new Date(ws.getTime() - 10 * DAY), 'approved'));
 
   const markets = [
-    { id: 'm1', name: 'Naval Public Market', location: 'Naval, Biliran', status: 'active', collector: 'Field Collector', sections: 'Dry goods, Produce, Meat', schedule: 'Tuesdays, 7:00 AM', factor: 1, notes: 'Main market.' },
-    { id: 'm2', name: 'Naval Public Market - Fish & Seafood Section', location: 'Naval, Biliran', status: 'active', collector: 'Field Collector', sections: 'Fish, Sea foods', schedule: 'Tuesdays, 5:30 AM', factor: 0.97, notes: 'Fish and seafood stalls.' },
+    { id: 'm1', name: 'Public Market', location: 'Town proper', status: 'active', collector: 'Field Collector', sections: 'Dry goods, Produce, Meat', schedule: 'Tuesdays, 7:00 AM', factor: 1, notes: 'Main market.' },
+    { id: 'm2', name: 'Public Market - Fish & Seafood Section', location: 'Town proper', status: 'active', collector: 'Field Collector', sections: 'Fish, Sea foods', schedule: 'Tuesdays, 5:30 AM', factor: 0.97, notes: 'Fish and seafood stalls.' },
     { id: 'm3', name: 'Satellite Market', location: 'To be announced', status: 'inactive', collector: 'Unassigned', sections: 'Produce', schedule: 'Not scheduled', factor: 1.04, notes: 'Not monitored yet.' },
   ];
   const key = products.filter((p) => (hash(p.id) % 7 === 0) || ['rice:nfa-rice-nfa-rice-well-milled', 'spices:red-onion', 'chicken:whole', 'pork:liempo', 'fish:bangus', 'eggs:large', 'basic:sugar-refined'].includes(p.id));
@@ -99,23 +99,23 @@ export async function seedDatabase({ log = console.log } = {}) {
       for (const p of key) {
         if (m.id === 'm2' && !['fish', 'seafood'].includes(p.groupId) && hash(p.id + m.id) % 3) continue;
         const price = roundPrice(S(p)[w] * m.factor * (0.98 + r() * 0.05));
-        fieldRecords.push({ _id: newId('f'), productId: p.id, marketId: m.id, date: isoDate(d), week: w, price, values: { prevailingPrice: price, source: SOURCES[Math.floor(r() * SOURCES.length)] }, collector: m.collector, origin: 'maso', createdAt: d, sample: true });
+        fieldRecords.push({ _id: newId('f'), productId: p.id, marketId: m.id, date: isoDate(d), week: w, price, values: { prevailingPrice: price, source: SOURCES[Math.floor(r() * SOURCES.length)] }, collector: m.collector, origin: 'field', createdAt: d, sample: true });
       }
     }
   }
   const users = [
-    { _id: 'u1', name: 'MASO Administrator', email: 'admin@maso.demo', passwordHash: adminHash, title: 'Administrator', status: 'active', created: '2024-01-08' },
-    { _id: 'u2', name: 'Field Collector', email: 'collector@maso.demo', passwordHash: collectorHash, title: 'Price Collector', status: 'active', created: '2024-02-12' },
-    { _id: 'u3', name: 'Report Officer', email: 'reports@maso.demo', passwordHash: reportsHash, title: 'Report Officer', status: 'inactive', created: '2024-05-20' },
+    { _id: 'u1', name: 'Market Administrator', email: 'admin@pricewatch.demo', passwordHash: adminHash, title: 'Administrator', status: 'active', created: '2024-01-08' },
+    { _id: 'u2', name: 'Field Collector', email: 'collector@pricewatch.demo', passwordHash: collectorHash, title: 'Price Collector', status: 'active', created: '2024-02-12' },
+    { _id: 'u3', name: 'Report Officer', email: 'reports@pricewatch.demo', passwordHash: reportsHash, title: 'Report Officer', status: 'inactive', created: '2024-05-20' },
   ];
   const t = (h) => new Date(Date.now() - h * 3600000);
   const logs = [
-    ['MASO Administrator', 'Signed in (OTP verified)', 'Session', 1], ['Field Collector', 'Entered field price', 'Chicken - Whole @ Naval Public Market', 3],
-    ['MASO Administrator', 'Approved vendor submission', 'Pork - Liempo (Stall C-03)', 5], ['MASO Administrator', 'Rejected vendor submission', 'Spices - Garlic (Native) (Stall B-01)', 20],
-    ['MASO Administrator', 'Exported report (PDF)', 'Weekly price report', 26], ['Report Officer', 'Generated monthly report', 'October price summary', 50],
-    ['MASO Administrator', 'Updated product', 'Fruits - Calamansi (unit: gatos)', 72], ['MASO Administrator', 'Activated vendor account', 'Stall D-03', 96],
-    ['MASO Administrator', 'Changed settings', 'Anomaly threshold → 15%', 120], ['Field Collector', 'Entered field price', 'Fish - Bangus @ Fish & Seafood Section', 150],
-    ['MASO Administrator', 'Deactivated user', 'Report Officer', 200], ['MASO Administrator', 'Added product', 'Vegetables - Lettuce', 260],
+    ['Market Administrator', 'Signed in (OTP verified)', 'Session', 1], ['Field Collector', 'Entered field price', 'Chicken - Whole @ Public Market', 3],
+    ['Market Administrator', 'Approved vendor submission', 'Pork - Liempo (Stall C-03)', 5], ['Market Administrator', 'Rejected vendor submission', 'Spices - Garlic (Native) (Stall B-01)', 20],
+    ['Market Administrator', 'Exported report (PDF)', 'Weekly price report', 26], ['Report Officer', 'Generated monthly report', 'October price summary', 50],
+    ['Market Administrator', 'Updated product', 'Fruits - Calamansi (unit: gatos)', 72], ['Market Administrator', 'Activated vendor account', 'Stall D-03', 96],
+    ['Market Administrator', 'Changed settings', 'Anomaly threshold → 15%', 120], ['Field Collector', 'Entered field price', 'Fish - Bangus @ Fish & Seafood Section', 150],
+    ['Market Administrator', 'Deactivated user', 'Report Officer', 200], ['Market Administrator', 'Added product', 'Vegetables - Lettuce', 260],
   ].map(([actor, action, target, h]) => ({ _id: newId('l'), actor, action, target, time: t(h), sample: true }));
   const announcements = [
     { _id: 'a1', title: 'Weekly price submission reminder', body: 'Please submit your stall prices before the weekly deadline shown on your dashboard.', date: isoDate(TODAY), sample: true },

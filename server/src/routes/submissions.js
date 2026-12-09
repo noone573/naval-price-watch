@@ -114,7 +114,7 @@ r.post('/field-records', requireAdmin, async (req, res) => {
     market = await Market.findOne({ _id: marketId, status: 'active' });
     if (!market) errors.market = 'Choose an active market.';
   });
-  const rec = await FieldRecord.create({ _id: newId('f'), productId: p.id, marketId: market.id, date, week: weekOfIso(date), price, values, collector, origin: 'maso' });
+  const rec = await FieldRecord.create({ _id: newId('f'), productId: p.id, marketId: market.id, date, week: weekOfIso(date), price, values, collector, origin: 'field' });
   await audit(req, 'Entered field price', `${groupById(p.groupId).short} - ${productLabel(p)} @ ${market.name}`);
   res.status(201).json({ record: rec, product: p, market: { id: market.id, name: market.name } });
 });

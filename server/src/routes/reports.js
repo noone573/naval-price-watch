@@ -28,8 +28,8 @@ r.get('/:type', async (req, res) => {
       const v = vs.filter((s) => s.productId === p._id).map((s) => s.price); const f = fs.filter((x) => x.productId === p._id).map((x) => x.price);
       return [groupById(p.groupId).short, fullName(p), p.unit, v.length ? Math.max(...v) : null, v.length ? Math.min(...v) : null, v.length, f.length ? avg(f) : null];
     }).sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
-    return res.json({ title: `Daily price report - ${fmtLong(date)}`, subtitle: `${gName}.`, empty: `No approved vendor prices or MASO field records on ${fmtShort(date)}.`,
-      columns: [{ label: 'Group', width: 1 }, { label: 'Product', width: 2.4 }, { label: 'Unit', width: 0.6 }, { label: 'Vendor highest', num: true, money: true, width: 1.1 }, { label: 'Vendor lowest', num: true, money: true, width: 1.1 }, { label: 'Vendor reports', num: true, width: 0.9 }, { label: 'MASO field price', num: true, money: true, width: 1.1 }], rows });
+    return res.json({ title: `Daily price report - ${fmtLong(date)}`, subtitle: `${gName}.`, empty: `No approved vendor prices or field records on ${fmtShort(date)}.`,
+      columns: [{ label: 'Group', width: 1 }, { label: 'Product', width: 2.4 }, { label: 'Unit', width: 0.6 }, { label: 'Vendor highest', num: true, money: true, width: 1.1 }, { label: 'Vendor lowest', num: true, money: true, width: 1.1 }, { label: 'Vendor reports', num: true, width: 0.9 }, { label: 'Field price', num: true, money: true, width: 1.1 }], rows });
   }
 
   if (req.params.type === 'monthly') {
@@ -58,7 +58,7 @@ r.get('/:type', async (req, res) => {
       const vals = avgs.filter((x) => x != null);
       return [groupById(p.groupId).short, productLabel(p), p.unit, ...avgs, vals.length > 1 ? +(((Math.max(...vals) - Math.min(...vals)) / Math.min(...vals)) * 100).toFixed(1) : null];
     }).sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
-    return res.json({ title: `Market comparison - last ${weeks} weeks`, subtitle: `${gName}. Average MASO field-collected price per market since ${fmtShort(from)}.`, empty: 'No MASO field records in this period for the selected group.',
+    return res.json({ title: `Market comparison - last ${weeks} weeks`, subtitle: `${gName}. Average field-collected price per market since ${fmtShort(from)}.`, empty: 'No field records in this period for the selected group.',
       columns: [{ label: 'Group', width: 1 }, { label: 'Product', width: 2.2 }, { label: 'Unit', width: 0.6 }, ...mk.map((m) => ({ label: m.name, num: true, money: true, width: 1.6 })), { label: 'Spread %', num: true, width: 0.9, pct: true }], rows });
   }
 
@@ -70,13 +70,13 @@ r.get('/:type', async (req, res) => {
     if (q.market) {
       const m = await Market.findById(q.market).lean(); if (!m) throw new HttpError(400, 'Choose a market.');
       pts = (await FieldRecord.find({ productId: p._id, marketId: m._id, date: { $gte: isoDate(weekDate(from)) } }).sort({ date: 1 }).lean()).map((x) => ({ date: x.date, price: x.price }));
-      srcLabel = `MASO field-collected at ${m.name}`;
+      srcLabel = `Field-collected at ${m.name}`;
     } else { pts = ctx.history(p._id, from); srcLabel = 'Weekly highest approved vendor price'; }
     const series = [{ name: productLabel(p), points: pts.map(({ date, price }) => ({ date, price })) }];
     if (proj) { const pr = projection(ctx.history(p._id), 8); if (pr.length) series.push({ name: 'Projection', dashed: true, points: pr.map(({ date, price }) => ({ date, price })) }); }
     const rows = pts.map((x, i) => [x.date, +x.price.toFixed(2), i ? +(((x.price - pts[i - 1].price) / pts[i - 1].price) * 100).toFixed(1) : null]).reverse();
     if (series[1]) series[1].points.slice(1).forEach((x) => rows.unshift([x.date + ' (projection)', x.price, null]));
-    return res.json({ title: `Historical trend - ${fullName(p)}`, subtitle: `${srcLabel}, per ${p.unit}.${proj ? ' Includes projected trend.' : ''}`, empty: q.market ? 'No MASO field records for this product at this market in the selected period.' : 'No history for this product (custom products start without history).',
+    return res.json({ title: `Historical trend - ${fullName(p)}`, subtitle: `${srcLabel}, per ${p.unit}.${proj ? ' Includes projected trend.' : ''}`, empty: q.market ? 'No field records for this product at this market in the selected period.' : 'No history for this product (custom products start without history).',
       columns: [{ label: 'Week / date', width: 1.6 }, { label: `Price (PHP/${p.unit})`, num: true, money: true, width: 1.2 }, { label: 'Change %', num: true, width: 1, pct: true }], rows, chart: pts.length ? series : null });
   }
   throw new HttpError(404, 'Unknown report type.');

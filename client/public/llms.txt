@@ -1,8 +1,8 @@
-# Naval Public Market Price Watch
+# Public Market Price Watch
 
-> Weekly prices for agricultural goods at the Naval Public Market in Naval, Biliran, Philippines. Run by the Municipal Agricultural Services Office (MASO).
+> Weekly prices for agricultural goods at a public market.
 
-Vendors submit prices for their stalls each week. MASO reviews each submission, and approved prices are published on the public dashboard. The figure shown for each product is the highest approved vendor price for that week.
+Vendors submit prices for their stalls each week. The market office reviews each submission, and approved prices are published on the public dashboard. The figure shown for each product is the highest approved vendor price for that week.
 
 ## Public pages
 

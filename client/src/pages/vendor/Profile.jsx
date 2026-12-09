@@ -38,7 +38,7 @@ export default function Profile() {
   const txt = (k, label, opts = {}) => <Field id={`vp-${k}`} label={label} required={opts.required} optional={!opts.required} error={errors[k]}><input {...inv(`vp-${k}`, errors[k])} value={f[k]} onChange={set(k)} {...opts.input} /></Field>;
 
   return <>
-    <PageHead title="My profile" sub="Your personal, business and stall information as seen by MASO." />
+    <PageHead title="My profile" sub="Your personal, business and stall information as seen by administrators." />
     <form className="settings" noValidate onSubmit={submit} ref={ref}>
       <fieldset className="card"><legend><h2><Icon name="user" />Personal information</h2></legend><div className="form-grid">
         {txt('name', 'Full name', { required: true, input: { maxLength: 80, autoComplete: 'name' } })}
@@ -48,7 +48,7 @@ export default function Profile() {
       <fieldset className="card"><legend><h2><Icon name="store" />Business &amp; stall</h2></legend><div className="form-grid">
         {txt('business', 'Business name', { required: true, input: { maxLength: 80 } })}
         {txt('permit', 'Business permit no.', { input: { maxLength: 40 } })}
-        <Field id="vp-stall" label="Stall number" hint="Assigned by MASO. Contact MASO to change it."><input id="vp-stall" value={user.stall} readOnly aria-describedby="vp-stall-hint" /></Field>
+        <Field id="vp-stall" label="Stall number" hint="Assigned by the market office. Contact them to change it."><input id="vp-stall" value={user.stall} readOnly aria-describedby="vp-stall-hint" /></Field>
         <Field id="vp-sec" label="Market section"><select id="vp-sec" value={f.section} onChange={set('section')}>{['Dry & Produce Section', 'Meat Section', 'Fish Section', 'Other'].map((s) => <option key={s}>{s}</option>)}</select></Field>
         <Field id="vp-mkt" label="Market" error={errors.marketId}><select {...inv('vp-mkt', errors.marketId)} value={f.marketId} onChange={set('marketId')}>{(markets.data?.markets || [{ id: f.marketId, name: '...' }]).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></Field></div></fieldset>
       <fieldset className="card"><legend><h2><Icon name="tag" />Products sold <span className="req">*</span></h2></legend><p className="muted small">Your categories are shown first when you submit prices.</p>

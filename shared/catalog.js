@@ -2,7 +2,7 @@ export const FIELD_DEFS = {
   brand:            { label: 'Brand / variety', type: 'text', required: true, placeholder: 'e.g. Dinorado' },
   riceType:         { label: 'Rice type', type: 'select', required: true, options: ['Special (Blue tag)', 'Premium (Yellow tag)', 'Well Milled (White tag)', 'Regular Milled (White tag)', 'NFA Well Milled', 'Corn grain', 'Corn grits', 'Palay'] },
   weightPerSack:    { label: 'Weight per sack/package', type: 'number', unit: 'kg', required: true, min: 0.1 },
-  source:           { label: 'Source', type: 'text', required: true, placeholder: 'e.g. Ormoc trader, own farm', list: 'sources' },
+  source:           { label: 'Source', type: 'text', required: true, placeholder: 'e.g. local trader, own farm', list: 'sources' },
   countryOfOrigin:  { label: 'Country of origin', type: 'text', required: true, placeholder: 'e.g. Philippines, Vietnam' },
   supplier:         { label: 'Supplier', type: 'text', required: false, placeholder: 'Supplier name' },
   pricePerKg:       { label: 'Monitored price per kilogram', type: 'number', unit: '₱/kg', required: true, min: 0.01, price: true },

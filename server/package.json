@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Express + MongoDB API for the Naval Public Market Price Watch",
+  "description": "Express + MongoDB API for the Public Market Price Watch",
   "scripts": {
     "dev": "node --env-file-if-exists=../.env --watch-path=src --watch-path=../shared src/index.js",
     "start": "node --env-file-if-exists=../.env src/index.js",

@@ -5,7 +5,7 @@ import { PageHead } from '../../components/ui.jsx';
 export default function AdminHelp() {
   useTitle('Help');
   return <>
-    <PageHead title="Help" sub="How to use the MASO administrator tools." />
+    <PageHead title="Help" sub="How to use the administrator tools." />
     <div className="grid-2"><section className="card"><h2>Common tasks</h2><div className="faq">
       <details open><summary>Review vendor prices</summary><p>Open <Link to="/admin/price-validation">Price validation</Link>. Use <b>Flagged only</b> to see prices that moved more than the anomaly threshold. Approve to publish a price in the public weekly summary, or reject with a reason the vendor will see.</p></details>
       <details><summary>Enter prices collected in the market</summary><p>Use <Link to="/admin/price-input">Field price input</Link>: pick the commodity group, then the product, fill the fields and save.</p></details>

@@ -43,7 +43,7 @@ export const Submission = model('Submission', new Schema({
 
 export const FieldRecord = model('FieldRecord', new Schema({
   _id: id('f'), productId: { type: String, index: true }, marketId: { type: String, index: true }, date: { type: String, index: true }, week: Number,
-  price: Number, values: { type: Schema.Types.Mixed, default: {} }, collector: String, origin: { type: String, default: 'maso' },
+  price: Number, values: { type: Schema.Types.Mixed, default: {} }, collector: String, origin: { type: String, default: 'field' },
   createdAt: { type: Date, default: Date.now }, sample: { type: Boolean, default: false },
 }, opts()));
 

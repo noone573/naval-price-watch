@@ -29,7 +29,7 @@ export async function loadUser(req, _res, next) {
 
 export const requireRole = (role) => (req, _res, next) => {
   if (!req.user) return next(new HttpError(401, 'Please sign in to continue.'));
-  if (req.user.role !== role) return next(new HttpError(403, `This action is only for ${role === 'admin' ? 'MASO administrators' : 'vendors'}.`));
+  if (req.user.role !== role) return next(new HttpError(403, `This action is only for ${role === 'admin' ? 'administrators' : 'vendors'}.`));
   next();
 };
 export const requireAdmin = requireRole('admin');

@@ -25,8 +25,8 @@ export function StatusBadge({ status, label }) {
   const [c, i, l] = STATUS[status] || ['muted', 'info', status];
   return <span className={`badge badge-${c}`}><Icon name={i} />{label || l}</span>;
 }
-export const OriginTag = ({ origin }) => origin === 'maso'
-  ? <span className="badge badge-maso" title="Collected by MASO field staff during market monitoring"><Icon name="clipboard" />MASO field-collected</span>
+export const OriginTag = ({ origin }) => origin === 'field'
+  ? <span className="badge badge-field" title="Collected by field staff during market visits"><Icon name="clipboard" />Field-collected</span>
   : <span className="badge badge-vendor" title="Entered by a vendor for their own stall"><Icon name="store" />Vendor-submitted</span>;
 
 export const Empty = ({ icon = 'search', children, className = '' }) => <div className={`empty ${className}`}><Icon name={icon} /><p>{children}</p></div>;

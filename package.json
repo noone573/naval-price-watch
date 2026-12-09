@@ -1,8 +1,8 @@
 {
-  "name": "naval-price-watch",
+  "name": "price-watch",
   "version": "0.2.0",
   "private": true,
-  "description": "Naval Public Market Agricultural Price Watch System",
+  "description": "Public Market Price Watch",
   "engines": {
     "node": ">=22.12"
   },
