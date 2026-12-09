@@ -18,7 +18,7 @@ export function PublicHeader({ home = false }) {
     <>
       <a className="skip" href="#main">Skip to main content</a>
       <header className="pub-header"><div className="wrap pub-header-in">
-        <Link to="/" className="brand-link"><span className="logo" aria-hidden="true"><Icon name="chart" /></span><span><b>Naval Public Market</b><small>Agricultural Price Watch</small></span></Link>
+        <Link to="/" className="brand-link"><img className="logo" src="/logo.svg" alt="" width="38" height="38" /><span><b>Naval Public Market</b><small>Agricultural Price Watch</small></span></Link>
         <nav className="pub-nav" aria-label="Page sections">{home ? <><a href="#prices">Prices</a><a href="#trends">Trends</a><a href="#guide">Guide</a><a href="#faq">FAQ</a><a href="#support">Support</a></> : <Link to="/">Market dashboard</Link>}</nav>
         <div className="pub-actions"><ThemeToggle /><Link className="btn btn-ghost sm" to="/auth">Login</Link><Link className="btn btn-primary sm" to="/auth?tab=register">Register</Link></div>
       </div></header>
@@ -70,7 +70,7 @@ export function Shell({ role }) {
     <ShellCtx.Provider value={{ refreshBadges }}>
       <div className="shell">
         <aside className="sidebar" id="sidebar" ref={sidebar} aria-label={`${role === 'admin' ? 'Administrator' : 'Vendor'} navigation`}>
-          <div className="brand"><Link to="/" className="brand-link" title="Public market dashboard"><span className="logo" aria-hidden="true"><Icon name="chart" /></span><span><b>Price Watch</b><small>Naval Public Market</small></span></Link>
+          <div className="brand"><Link to="/" className="brand-link" title="Public market dashboard"><img className="logo" src="/logo.svg" alt="" width="38" height="38" /><span><b>Price Watch</b><small>Naval Public Market</small></span></Link>
             <button className="icon-btn only-mobile" aria-label="Close navigation" onClick={() => { setNavOpen(false); openBtn.current?.focus(); }}><Icon name="x" /></button></div>
           <p className={`role-chip ${role}`}>{role === 'admin' ? <><Icon name="key" />MASO Administrator</> : <><Icon name="store" />Vendor · Stall {user.stall}</>}</p>
           <nav><ul>{nav.map(([href, label, ic]) => <li key={href}><NavLink to={href}><Icon name={ic} /><span>{label}</span>
